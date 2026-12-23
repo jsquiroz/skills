@@ -32,7 +32,7 @@ Load when creating a new Go project/service or adding a feature layer (entity, g
 | Domain port/gateway interface | `references/domain-gateway.md` |
 | Use case (application logic) | `references/usecase.md` |
 | DB/repository adapter | `references/repository.md` |
-| HTTP handler (chi/net/http style) | `references/handler-http.md` |
+| HTTP delivery (Strategy + webapi/routes/handler, chi) | `references/handler-http.md` |
 | MCP tool handler (go-sdk/mcp Runnable style) | `references/handler-mcp-tool.md` |
 
 ## Execution Steps
@@ -60,5 +60,5 @@ Return:
 - `references/domain-gateway.md` — repository/port interface pattern.
 - `references/usecase.md` — use case interface/impl pattern.
 - `references/repository.md` — DB adapter and mapping pattern.
-- `references/handler-http.md` — HTTP handler pattern.
+- `references/handler-http.md` — HTTP delivery pattern (Strategy, webapi, routes, handler).
 - `references/handler-mcp-tool.md` — MCP tool handler pattern.

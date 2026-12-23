@@ -20,18 +20,23 @@ func (c config) validate() error { /* switch/ checks; return descriptive error *
 ## Main (`cmd/main.go`)
 
 - `main()` -> `run(context.Background())`; `log.Fatal(err)` on error.
-- `run(ctx)`: load config -> validate -> `ioc()` -> eagerly resolve critical infra (e.g. DB) to fail fast -> `defer close` -> build server/handlers -> run transport; wrap errors with context.
+- `run(ctx)`: load config -> validate -> `setupIoC()` (from `cmd/ioc.go`) -> eagerly resolve critical infra (e.g. DB) to fail fast -> `defer close` -> resolve `delivery.Strategy` -> `strategy.Start()`.
+- Keep transport details out of `main`; `main` only knows the `Strategy` contract.
 - Keep stdout reserved when transport requires it (e.g. MCP stdio); log diagnostics to stderr.
 
 ```go
 func run(ctx context.Context) error {
 	cfg := loadConfig()
 	if err := cfg.validate(); err != nil { return err }
-	if err := ioc(); err != nil { return fmt.Errorf("configure dependencies: %w", err) }
+	if err := setupIoC(); err != nil { return fmt.Errorf("configure dependencies: %w", err) }
+
 	var db *bun.DB
 	if err := container.Resolve(&db); err != nil { return fmt.Errorf("connect: %w", err) }
 	defer db.Close()
-	// build server/router and run
+
+	var app delivery.Strategy
+	if err := container.Resolve(&app); err != nil { return fmt.Errorf("resolve strategy: %w", err) }
+	app.Start()
 	return nil
 }
 ```
